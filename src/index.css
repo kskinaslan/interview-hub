@@ -304,3 +304,84 @@ button:disabled {
 }
 
 }
+
+.filter-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.filter-panel input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #f8fafc;
+    font: inherit;
+}
+
+.filter-panel input:focus {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.filter-field label {
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+.filter-field select {
+    width: 100%;
+    min-width: 0;
+}
+
+.filter-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.filter-summary p {
+    font-size: 14px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    margin-top: 24px;
+}
+
+.empty-state h2 {
+    color: #f8fafc;
+    font-size: 24px;
+}
+
+.empty-state p {
+    margin-bottom: 24px;
+}
+
+@media (max-width: 700px) {
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-summary {
+        flex-wrap: wrap;
+    }
+}

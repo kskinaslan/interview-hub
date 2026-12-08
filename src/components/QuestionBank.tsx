@@ -8,13 +8,34 @@ interface QuestionBankProps {
     onBack: () => void;
 }
 
+interface QuestionFilters {
+    search: string;
+    category: string;
+    difficulty: string;
+    practiceStatus: string;
+}
+
+const defaultFilters: QuestionFilters = {
+    search: "",
+    category: "All",
+    difficulty: "All",
+    practiceStatus: "All"
+};
+
 export default function QuestionBank({
     onBack
 }: QuestionBankProps) {
 
-    const [currentIndex, setCurrentIndex] = useState(0);
+    // States
 
-    const [showAnswer, setShowAnswer] = useState(false);
+    const [filters, setFilters] =
+        useState<QuestionFilters>(defaultFilters);
+
+    const [selectedQuestionId, setSelectedQuestionId] =
+        useState<string | null>(null);
+
+    const [visibleAnswerId, setVisibleAnswerId] =
+        useState<string | null>(null);
 
     const [ratings, setRatings] =
         useState<Record<string, PracticeStatus>>(() => {
@@ -27,6 +48,8 @@ export default function QuestionBank({
             }
         });
 
+    // Save ratings
+
     useEffect(() => {
         localStorage.setItem(
             "questionRatings",
@@ -34,48 +57,128 @@ export default function QuestionBank({
         );
     }, [ratings]);
 
-    const currentQuestion = questions[currentIndex];
+    // Search and filter logic
 
-    const category = modules.find(
-        module => module.id === currentQuestion.moduleId
+    const keyword = filters.search.trim().toLowerCase();
+
+    const filteredQuestions = questions.filter(question => {
+
+        const matchesSearch =
+            question.question.toLowerCase().includes(keyword) ||
+            question.answer.toLowerCase().includes(keyword);
+
+        const matchesCategory =
+            filters.category === "All" ||
+            question.moduleId === filters.category;
+
+        const matchesDifficulty =
+            filters.difficulty === "All" ||
+            question.difficulty === filters.difficulty;
+
+        const currentStatus =
+            ratings[question.id] || "Not Practiced";
+
+        const matchesStatus =
+            filters.practiceStatus === "All" ||
+            currentStatus === filters.practiceStatus;
+
+        return (
+            matchesSearch &&
+            matchesCategory &&
+            matchesDifficulty &&
+            matchesStatus
+        );
+    });
+
+    // Active question
+
+    const currentIndex = Math.max(
+        0,
+        filteredQuestions.findIndex(
+            question => question.id === selectedQuestionId
+        )
     );
 
-    function nextQuestion() {
-        if (currentIndex < questions.length - 1) {
-            setCurrentIndex(previous => previous + 1);
-            setShowAnswer(false);
+    const currentQuestion = filteredQuestions[currentIndex];
+
+    const showAnswer =
+        Boolean(currentQuestion) &&
+        visibleAnswerId === currentQuestion?.id;
+
+    const category = modules.find(
+        module => module.id === currentQuestion?.moduleId
+    );
+
+    // Filter handlers
+
+    function updateFilter(
+        name: keyof QuestionFilters,
+        value: string
+    ) {
+        setFilters(previous => ({
+            ...previous,
+            [name]: value
+        }));
+
+        setSelectedQuestionId(null);
+        setVisibleAnswerId(null);
+    }
+
+    function resetFilters() {
+        setFilters(defaultFilters);
+        setSelectedQuestionId(null);
+        setVisibleAnswerId(null);
+    }
+
+    // Question navigation
+
+    function selectQuestion(index: number) {
+        const question = filteredQuestions[index];
+
+        if (question) {
+            setSelectedQuestionId(question.id);
+            setVisibleAnswerId(null);
         }
     }
 
-    function previousQuestion() {
-        if (currentIndex > 0) {
-            setCurrentIndex(previous => previous - 1);
-            setShowAnswer(false);
-        }
-    }
+    // Self-assessment
 
     function rateQuestion(status: PracticeStatus) {
+        if (!currentQuestion) return;
+
         setRatings(previous => ({
             ...previous,
             [currentQuestion.id]: status
         }));
+
+        if (
+            filters.practiceStatus !== "All" &&
+            filters.practiceStatus !== status
+        ) {
+            setSelectedQuestionId(null);
+            setVisibleAnswerId(null);
+        }
     }
-
-    const practiced = Object.keys(ratings).length;
-
-    const confident = Object.values(ratings).filter(
-        status => status === "Confident"
-    ).length;
-
-    const needPractice = Object.values(ratings).filter(
-        status => status === "Need Practice"
-    ).length;
 
     const ratingOptions: PracticeStatus[] = [
         "Need Practice",
         "Learning",
         "Confident"
     ];
+
+    // Overall statistics
+
+    const practiced = questions.filter(
+        question => Boolean(ratings[question.id])
+    ).length;
+
+    const confident = questions.filter(
+        question => ratings[question.id] === "Confident"
+    ).length;
+
+    const needPractice = questions.filter(
+        question => ratings[question.id] === "Need Practice"
+    ).length;
 
     return (
         <main className="dashboard practice-page">
@@ -84,12 +187,12 @@ export default function QuestionBank({
                 ← Back to Dashboard
             </button>
 
-            <h1>Interview Practice</h1>
+            <h1>Interview Question Bank</h1>
+            <p>Search, filter and practice interview questions.</p>
 
-            <p>{category?.title}</p>
+            {/* Overall statistics */}
 
             <div className="stats">
-
                 <div className="card">
                     <p>Practiced</p>
                     <h2>{practiced}/{questions.length}</h2>
@@ -104,107 +207,297 @@ export default function QuestionBank({
                     <p>Need Practice</p>
                     <h2>{needPractice}</h2>
                 </div>
-
             </div>
 
-            <p>
-                Question {currentIndex + 1} of {questions.length}
-            </p>
+            {/* Search and filters */}
 
-            <progress
-                value={currentIndex + 1}
-                max={questions.length}
-            />
+            <div className="card filter-panel">
 
-            <div className="card question-card">
+                <label htmlFor="question-search">
+                    Search Questions
+                </label>
 
-                <div className="question-meta">
+                <input
+                    id="question-search"
+                    type="search"
+                    placeholder="Search interview questions..."
+                    value={filters.search}
+                    onChange={event =>
+                        updateFilter("search", event.target.value)
+                    }
+                />
 
-                    <span>{currentQuestion.id}</span>
+                <div className="filter-grid">
 
-                    <span className={
-                        `difficulty ${currentQuestion.difficulty.toLowerCase()}`
-                    }>
-                        {currentQuestion.difficulty}
-                    </span>
+                    <div className="filter-field">
+                        <label htmlFor="category-filter">
+                            Category
+                        </label>
+
+                        <select
+                            id="category-filter"
+                            value={filters.category}
+                            onChange={event =>
+                                updateFilter(
+                                    "category",
+                                    event.target.value
+                                )
+                            }
+                        >
+                            <option value="All">
+                                All Categories
+                            </option>
+
+                            {modules.map(module => (
+                                <option
+                                    key={module.id}
+                                    value={module.id}
+                                >
+                                    {module.title}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="filter-field">
+                        <label htmlFor="difficulty-filter">
+                            Difficulty
+                        </label>
+
+                        <select
+                            id="difficulty-filter"
+                            value={filters.difficulty}
+                            onChange={event =>
+                                updateFilter(
+                                    "difficulty",
+                                    event.target.value
+                                )
+                            }
+                        >
+                            <option value="All">All</option>
+                            <option>Easy</option>
+                            <option>Medium</option>
+                            <option>Hard</option>
+                        </select>
+                    </div>
+
+                    <div className="filter-field">
+                        <label htmlFor="status-filter">
+                            Practice Status
+                        </label>
+
+                        <select
+                            id="status-filter"
+                            value={filters.practiceStatus}
+                            onChange={event =>
+                                updateFilter(
+                                    "practiceStatus",
+                                    event.target.value
+                                )
+                            }
+                        >
+                            <option value="All">All</option>
+                            <option>Not Practiced</option>
+                            <option>Need Practice</option>
+                            <option>Learning</option>
+                            <option>Confident</option>
+                        </select>
+                    </div>
 
                 </div>
 
-                <h2>{currentQuestion.question}</h2>
+                <div className="filter-summary">
 
-                <p>
-                    Try answering before revealing the answer.
-                </p>
+                    <p aria-live="polite">
+                        {filteredQuestions.length} of{" "}
+                        {questions.length} questions found
+                    </p>
 
-                {showAnswer && (
-                    <div
-                        className="answer-box"
-                        data-testid="interview-answer"
+                    <button onClick={resetFilters}>
+                        Reset Filters
+                    </button>
+
+                </div>
+            </div>
+
+            {/* Empty state */}
+
+            {!currentQuestion ? (
+
+                <div className="card empty-state">
+
+                    <h2>No questions found</h2>
+
+                    <p>
+                        Try a different keyword or change your filters.
+                    </p>
+
+                    <button
+                        className="primary-button"
+                        onClick={resetFilters}
                     >
-                        <h3>Sample Interview Answer</h3>
+                        Clear All Filters
+                    </button>
 
-                        <p>{currentQuestion.answer}</p>
-                    </div>
-                )}
+                </div>
 
-                <button
-                    className="primary-button answer-button"
-                    onClick={() =>
-                        setShowAnswer(previous => !previous)
-                    }
-                >
-                    {showAnswer ? "Hide Answer" : "Show Answer"}
-                </button>
+            ) : (
 
-                {showAnswer && (
-                    <div className="rating-section">
+                <>
 
-                        <h3>How well did you answer?</h3>
+                    {/* Question selector */}
 
-                        <div className="rating-buttons">
+                    <div className="filter-field">
 
-                            {ratingOptions.map(status => (
-                                <button
-                                    key={status}
-                                    aria-pressed={
-                                        ratings[currentQuestion.id] === status
-                                    }
-                                    className={
-                                        ratings[currentQuestion.id] === status
-                                            ? "selected-rating"
-                                            : ""
-                                    }
-                                    onClick={() => rateQuestion(status)}
+                        <label htmlFor="question-selector">
+                            Select Question
+                        </label>
+
+                        <select
+                            id="question-selector"
+                            value={currentQuestion.id}
+                            onChange={event =>
+                                selectQuestion(
+                                    filteredQuestions.findIndex(
+                                        question =>
+                                            question.id === event.target.value
+                                    )
+                                )
+                            }
+                        >
+                            {filteredQuestions.map(question => (
+                                <option
+                                    key={question.id}
+                                    value={question.id}
                                 >
-                                    {status}
-                                </button>
+                                    {question.id} - {question.question}
+                                </option>
                             ))}
+                        </select>
+
+                    </div>
+
+                    <p>
+                        Question {currentIndex + 1} of{" "}
+                        {filteredQuestions.length}
+                    </p>
+
+                    <progress
+                        value={currentIndex + 1}
+                        max={filteredQuestions.length}
+                    />
+
+                    {/* Question card */}
+
+                    <div className="card question-card">
+
+                        <p>{category?.title}</p>
+
+                        <div className="question-meta">
+
+                            <span>{currentQuestion.id}</span>
+
+                            <span className={
+                                `difficulty ${currentQuestion.difficulty.toLowerCase()}`
+                            }>
+                                {currentQuestion.difficulty}
+                            </span>
 
                         </div>
 
+                        <h2>{currentQuestion.question}</h2>
+
+                        <p>
+                            Try answering before revealing the answer.
+                        </p>
+
+                        {showAnswer && (
+                            <div
+                                className="answer-box"
+                                data-testid="interview-answer"
+                            >
+                                <h3>Sample Interview Answer</h3>
+
+                                <p>{currentQuestion.answer}</p>
+                            </div>
+                        )}
+
+                        <button
+                            className="primary-button answer-button"
+                            onClick={() =>
+                                setVisibleAnswerId(
+                                    showAnswer
+                                        ? null
+                                        : currentQuestion.id
+                                )
+                            }
+                        >
+                            {showAnswer
+                                ? "Hide Answer"
+                                : "Show Answer"}
+                        </button>
+
+                        {showAnswer && (
+                            <div className="rating-section">
+
+                                <h3>How well did you answer?</h3>
+
+                                <div className="rating-buttons">
+
+                                    {ratingOptions.map(status => (
+                                        <button
+                                            key={status}
+                                            aria-pressed={
+                                                ratings[currentQuestion.id] === status
+                                            }
+                                            className={
+                                                ratings[currentQuestion.id] === status
+                                                    ? "selected-rating"
+                                                    : ""
+                                            }
+                                            onClick={() =>
+                                                rateQuestion(status)
+                                            }
+                                        >
+                                            {status}
+                                        </button>
+                                    ))}
+
+                                </div>
+                            </div>
+                        )}
+
                     </div>
-                )}
 
-            </div>
+                    {/* Navigation */}
 
-            <div className="question-navigation">
+                    <div className="question-navigation">
 
-                <button
-                    onClick={previousQuestion}
-                    disabled={currentIndex === 0}
-                >
-                    ← Previous
-                </button>
+                        <button
+                            disabled={currentIndex === 0}
+                            onClick={() =>
+                                selectQuestion(currentIndex - 1)
+                            }
+                        >
+                            ← Previous
+                        </button>
 
-                <button
-                    className="primary-button"
-                    onClick={nextQuestion}
-                    disabled={currentIndex === questions.length - 1}
-                >
-                    Next Question →
-                </button>
+                        <button
+                            className="primary-button"
+                            disabled={
+                                currentIndex === filteredQuestions.length - 1
+                            }
+                            onClick={() =>
+                                selectQuestion(currentIndex + 1)
+                            }
+                        >
+                            Next Question →
+                        </button>
 
-            </div>
+                    </div>
+
+                </>
+            )}
 
         </main>
     );
