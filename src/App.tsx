@@ -1,7 +1,15 @@
+
 import { useState, useEffect } from "react";
+
 import Dashboard from "./components/Dashboard";
+import Lesson from "./components/Lesson";
+
 import { modules } from "./data/modules";
-import type { StudyStatus, LearningModule } from "./types";
+
+import type {
+    StudyStatus,
+    LearningModule
+} from "./types";
 
 export default function App() {
 
@@ -17,6 +25,9 @@ export default function App() {
         });
 
     const [selectedModule, setSelectedModule] =
+        useState<string | null>(null);
+
+    const [selectedTopic, setSelectedTopic] =
         useState<string | null>(null);
 
     useEffect(() => {
@@ -46,36 +57,70 @@ export default function App() {
         module => module.id === selectedModule
     );
 
+    const activeTopic = activeModule?.topics.find(
+        topic => topic.id === selectedTopic
+    );
+
+    const topicIndex = activeModule?.topics.findIndex(
+        topic => topic.id === selectedTopic
+    ) ?? -1;
+
+    const nextTopic =
+        activeModule && topicIndex >= 0
+            ? activeModule.topics[topicIndex + 1]
+            : undefined;
+
+    function goToNextLesson() {
+        if (nextTopic) {
+            setSelectedTopic(nextTopic.id);
+            window.scrollTo(0, 0);
+        }
+    }
+
+    if (activeTopic) {
+        return (
+            <Lesson
+                key={activeTopic.id}
+                topic={activeTopic}
+                hasNext={Boolean(nextTopic)}
+                onBack={() => setSelectedTopic(null)}
+                onNext={goToNextLesson}
+                onStatusChange={updateStatus}
+            />
+        );
+    }
+
     if (activeModule) {
         return (
             <main className="dashboard">
 
-                <button onClick={() => setSelectedModule(null)}>
+                <button onClick={() => {
+                    setSelectedTopic(null);
+                    setSelectedModule(null);
+                }}>
                     ← Back to Dashboard
                 </button>
 
                 <h1>{activeModule.title}</h1>
 
                 {activeModule.topics.map(topic => (
-                    <div className="card topic" key={topic.id}>
+                    <div
+                        className="card topic"
+                        key={topic.id}
+                    >
+                        <div>
+                            <h3>{topic.title}</h3>
+                            <p>{topic.status}</p>
+                        </div>
 
-                        <h3>{topic.title}</h3>
-
-                        <select
-                            aria-label={`Status for ${topic.title}`}
-                            value={topic.status}
-                            onChange={event =>
-                                updateStatus(
-                                    topic.id,
-                                    event.target.value as StudyStatus
-                                )
+                        <button
+                            className="primary-button"
+                            onClick={() =>
+                                setSelectedTopic(topic.id)
                             }
                         >
-                            <option>Not Studied</option>
-                            <option>Learning</option>
-                            <option>Need Practice</option>
-                            <option>Mastered</option>
-                        </select>
+                            Open Lesson →
+                        </button>
 
                     </div>
                 ))}
@@ -87,7 +132,10 @@ export default function App() {
     return (
         <Dashboard
             modules={learningModules}
-            onSelectModule={setSelectedModule}
+            onSelectModule={id => {
+                setSelectedTopic(null);
+                setSelectedModule(id);
+            }}
         />
     );
 }

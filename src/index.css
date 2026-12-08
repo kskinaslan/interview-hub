@@ -105,4 +105,75 @@ select:focus-visible {
         flex-direction: column;
         align-items: stretch;
     }
+    .lesson-page {
+    max-width: 900px;
+}
+
+.lesson-section {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+
+.section-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px;
+    text-align: left;
+    border: none;
+    background: transparent;
+}
+
+.section-header:hover {
+    background: #263449;
+}
+
+.section-header span {
+    color: #60a5fa;
+    font-size: 22px;
+}
+
+.section-content {
+    padding: 0 20px 20px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.section-content p {
+    color: #cbd5e1;
+}
+
+.section-content li {
+    margin-bottom: 8px;
+    color: #cbd5e1;
+}
+
+.lesson-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.primary-button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    font-weight: 600;
+}
+
+.primary-button:hover {
+    background: #1d4ed8;
+}
+
+.primary-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
 }

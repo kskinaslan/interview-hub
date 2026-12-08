@@ -15,3 +15,14 @@ export interface LearningModule {
     title: string;
     topics: Topic[];
 }
+export interface LessonContent {
+    topicId: string;
+    concept: string;
+    keyPoints: string[];
+    explanation: string;
+    example: string;
+    interviewAnswer: string;
+    projectExperience: string;
+    turkishExplanation: string;
+    practiceQuestions: string[];
+}
