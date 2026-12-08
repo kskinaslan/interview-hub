@@ -3,11 +3,13 @@ import type { LearningModule } from "../types";
 interface DashboardProps {
     modules: LearningModule[];
     onSelectModule: (id: string) => void;
+    onOpenQuestions: () => void;
 }
 
 export default function Dashboard({
     modules,
-    onSelectModule
+    onSelectModule,
+    onOpenQuestions
 }: DashboardProps) {
 
     const allTopics = modules.flatMap(
@@ -27,6 +29,7 @@ export default function Dashboard({
         );
 
     return (
+        
         <main className="dashboard">
 
             <h1>Interview Hub</h1>
@@ -50,6 +53,22 @@ export default function Dashboard({
                 </div>
 
             </div>
+
+            <div className="card practice-banner">
+
+    <div>
+        <h2>Interview Practice</h2>
+        <p>Test your knowledge with interview questions.</p>
+    </div>
+
+    <button
+        className="primary-button"
+        onClick={onOpenQuestions}
+    >
+        Start Practice →
+    </button>
+
+</div>
 
             <h2>Learning Roadmap</h2>
 

@@ -26,3 +26,18 @@ export interface LessonContent {
     turkishExplanation: string;
     practiceQuestions: string[];
 }
+export type Difficulty = "Easy" | "Medium" | "Hard";
+
+export type PracticeStatus =
+    | "Need Practice"
+    | "Learning"
+    | "Confident";
+
+export interface InterviewQuestion {
+    id: string;
+    moduleId: string;
+    topicId: string;
+    question: string;
+    answer: string;
+    difficulty: Difficulty;
+}

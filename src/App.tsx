@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import QuestionBank from "./components/QuestionBank";
 
 import Dashboard from "./components/Dashboard";
 import Lesson from "./components/Lesson";
@@ -26,6 +27,8 @@ export default function App() {
 
     const [selectedModule, setSelectedModule] =
         useState<string | null>(null);
+    
+    const [practiceMode, setPracticeMode] = useState(false);    
 
     const [selectedTopic, setSelectedTopic] =
         useState<string | null>(null);
@@ -76,6 +79,14 @@ export default function App() {
             window.scrollTo(0, 0);
         }
     }
+
+    if (practiceMode) {
+    return (
+        <QuestionBank
+            onBack={() => setPracticeMode(false)}
+        />
+    );
+}
 
     if (activeTopic) {
         return (
@@ -129,13 +140,14 @@ export default function App() {
         );
     }
 
-    return (
-        <Dashboard
-            modules={learningModules}
-            onSelectModule={id => {
-                setSelectedTopic(null);
-                setSelectedModule(id);
-            }}
-        />
-    );
+return (
+    <Dashboard
+        modules={learningModules}
+        onOpenQuestions={() => setPracticeMode(true)}
+        onSelectModule={id => {
+            setSelectedTopic(null);
+            setSelectedModule(id);
+        }}
+    />
+);
 }
