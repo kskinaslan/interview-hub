@@ -78,3 +78,33 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
     .question-card h2 { font-size: 22px; }
     .rating-buttons { grid-template-columns: 1fr; }
 }
+/* US-008 through US-010 */
+:root { color-scheme: dark; }
+body { min-width: 0; overflow-wrap: anywhere; }
+.dashboard { padding-left: max(32px, env(safe-area-inset-left)); padding-right: max(32px, env(safe-area-inset-right)); padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+button, select, input, textarea { max-width: 100%; }
+button, select { min-height: 44px; }
+button { white-space: normal; overflow-wrap: anywhere; }
+textarea:focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; }
+.notes-card { margin-top: 24px; display: flex; flex-direction: column; gap: 14px; }
+.notes-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.notes-heading h2 { margin: 0; font-size: 23px; color: #f8fafc; }
+.notes-card label { color: #cbd5e1; font-size: 14px; }
+.notes-card textarea { width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 10px; padding: 14px; resize: vertical; font: inherit; line-height: 1.6; }
+.note-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.note-indicator { font-size: 13px; color: #94a3b8; }
+.note-feedback { color: #86efac; margin: 0; }
+.note-error, .storage-warning { color: #fca5a5; }
+.storage-warning { max-width: 900px; margin: 16px auto; padding: 12px; border: 1px solid #f87171; border-radius: 8px; }
+.continue-banner { border-color: #60a5fa; background: #172b49; }
+.eyebrow { color: #93c5fd; font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+.install-help { margin-top: 24px; line-height: 1.6; }
+.install-help summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 600px) {
+    .dashboard { padding: 16px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    h1 { font-size: 28px; }
+    input, select, textarea { font-size: 16px !important; }
+    .notes-card { padding: 16px; }
+    .note-actions button { flex: 1 1 130px; }
+    .question-title { gap: 8px; }
+}

@@ -1,153 +1,97 @@
-
-import { useState, useEffect } from "react";
-import QuestionBank from "./components/QuestionBank";
-
+import { useState } from "react";
 import Dashboard from "./components/Dashboard";
 import Lesson from "./components/Lesson";
-
-import { modules } from "./data/modules";
-
-import type {
-    StudyStatus,
-    LearningModule
-} from "./types";
+import QuestionBank from "./components/QuestionBank";
+import { readModules, readNotes, readLastLesson, saveValue } from "./services/studyStorage";
+import type { StudyStatus } from "./types";
 
 export default function App() {
+    const [learningModules, setLearningModules] = useState(readModules);
+    const [notes, setNotes] = useState(readNotes);
+    const [lastLesson, setLastLesson] = useState(readLastLesson);
+    const [selectedModule, setSelectedModule] = useState<string | null>(null);
+    const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
+    const [practiceMode, setPracticeMode] = useState(false);
+    const [storageError, setStorageError] = useState("");
 
-    const [learningModules, setLearningModules] =
-        useState<LearningModule[]>(() => {
-            try {
-                const saved = localStorage.getItem("learningModules");
+    const activeModule = learningModules.find(module => module.id === selectedModule);
+    const activeTopic = activeModule?.topics.find(topic => topic.id === selectedTopic);
+    const topicIndex = activeModule?.topics.findIndex(topic => topic.id === selectedTopic) ?? -1;
+    const nextTopic = activeModule && topicIndex >= 0 ? activeModule.topics[topicIndex + 1] : undefined;
+    const resumeModule = learningModules.find(module => module.topics.some(topic => topic.id === lastLesson))
+        ?? learningModules.find(module => module.topics.length > 0);
+    const resumeTopic = resumeModule?.topics.find(topic => topic.id === lastLesson) ?? resumeModule?.topics[0];
 
-                return saved ? JSON.parse(saved) : modules;
-            } catch {
-                return modules;
-            }
-        });
-
-    const [selectedModule, setSelectedModule] =
-        useState<string | null>(null);
-    
-    const [practiceMode, setPracticeMode] = useState(false);    
-
-    const [selectedTopic, setSelectedTopic] =
-        useState<string | null>(null);
-
-    useEffect(() => {
-        localStorage.setItem(
-            "learningModules",
-            JSON.stringify(learningModules)
-        );
-    }, [learningModules]);
-
-    function updateStatus(
-        topicId: string,
-        status: StudyStatus
-    ) {
-        setLearningModules(previous =>
-            previous.map(module => ({
-                ...module,
-                topics: module.topics.map(topic =>
-                    topic.id === topicId
-                        ? { ...topic, status }
-                        : topic
-                )
-            }))
-        );
+    function home() {
+        setPracticeMode(false);
+        setSelectedTopic(null);
+        setSelectedModule(null);
+        window.scrollTo(0, 0);
     }
 
-    const activeModule = learningModules.find(
-        module => module.id === selectedModule
-    );
-
-    const activeTopic = activeModule?.topics.find(
-        topic => topic.id === selectedTopic
-    );
-
-    const topicIndex = activeModule?.topics.findIndex(
-        topic => topic.id === selectedTopic
-    ) ?? -1;
-
-    const nextTopic =
-        activeModule && topicIndex >= 0
-            ? activeModule.topics[topicIndex + 1]
-            : undefined;
-
-    function goToNextLesson() {
-        if (nextTopic) {
-            setSelectedTopic(nextTopic.id);
-            window.scrollTo(0, 0);
+    function openLesson(moduleId: string, topicId: string) {
+        setSelectedModule(moduleId);
+        setSelectedTopic(topicId);
+        setLastLesson(topicId);
+        if (!saveValue("lastVisitedLesson", topicId)) {
+            setStorageError("Last lesson could not be saved to this browser.");
         }
+        window.scrollTo(0, 0);
     }
 
-    if (practiceMode) {
-    return (
-        <QuestionBank
-            onBack={() => setPracticeMode(false)}
-        />
-    );
-}
-
-    if (activeTopic) {
-        return (
-            <Lesson
-                key={activeTopic.id}
-                topic={activeTopic}
-                hasNext={Boolean(nextTopic)}
-                onBack={() => setSelectedTopic(null)}
-                onNext={goToNextLesson}
-                onStatusChange={updateStatus}
-            />
-        );
+    function updateStatus(topicId: string, status: StudyStatus) {
+        const updated = learningModules.map(module => ({ ...module, topics: module.topics.map(topic =>
+            topic.id === topicId ? { ...topic, status } : topic
+        ) }));
+        if (!saveValue("learningModules", JSON.stringify(updated))) {
+            setStorageError("Progress could not be saved. Check browser storage and try again.");
+            return;
+        }
+        setLearningModules(updated);
+        setStorageError("");
     }
 
-    if (activeModule) {
-        return (
-            <main className="dashboard">
-
-                <button onClick={() => {
-                    setSelectedTopic(null);
-                    setSelectedModule(null);
-                }}>
-                    ← Back to Dashboard
-                </button>
-
-                <h1>{activeModule.title}</h1>
-
-                {activeModule.topics.map(topic => (
-                    <div
-                        className="card topic"
-                        key={topic.id}
-                    >
-                        <div>
-                            <h3>{topic.title}</h3>
-                            <p>{topic.status}</p>
-                        </div>
-
-                        <button
-                            className="primary-button"
-                            onClick={() =>
-                                setSelectedTopic(topic.id)
-                            }
-                        >
-                            Open Lesson →
-                        </button>
-
-                    </div>
-                ))}
-
-            </main>
-        );
+    function saveNote(topicId: string, value: string): boolean {
+        const updated = { ...notes };
+        if (value.trim()) updated[topicId] = value;
+        else delete updated[topicId];
+        if (!saveValue("lessonNotes", JSON.stringify(updated))) return false;
+        setNotes(updated);
+        return true;
     }
 
-return (
-    <Dashboard
-        modules={learningModules}
-        onOpenQuestions={() => setPracticeMode(true)}
-        onSelectModule={id => {
-            setSelectedTopic(null);
-            setSelectedModule(id);
-        }}
-    />
-);
+    const error = storageError ? <p className="storage-warning" role="alert">{storageError}</p> : null;
+
+    if (practiceMode) return <QuestionBank onBack={home} />;
+
+    if (activeTopic && activeModule) return <>
+        {error}
+        <Lesson key={activeTopic.id} topic={activeTopic} hasNext={Boolean(nextTopic)}
+            note={notes[activeTopic.id] ?? ""} onSaveNote={value => saveNote(activeTopic.id, value)}
+            onBack={() => { setSelectedTopic(null); window.scrollTo(0, 0); }}
+            onNext={() => { if (nextTopic) openLesson(activeModule.id, nextTopic.id); }}
+            onStatusChange={updateStatus} />
+    </>;
+
+    if (activeModule) return <main className="dashboard">
+        {error}
+        <button onClick={home}>← Back to Dashboard</button>
+        <h1>{activeModule.title}</h1>
+        {activeModule.topics.map(topic => <div className="card topic" key={topic.id}>
+            <div><h3>{topic.title}</h3><p>{topic.status}</p></div>
+            <button className="primary-button" aria-label={`Open Lesson: ${topic.title}`}
+                onClick={() => openLesson(activeModule.id, topic.id)}>Open Lesson →</button>
+        </div>)}
+    </main>;
+
+    return <>
+        {error}
+        <Dashboard modules={learningModules}
+            resumeTitle={resumeTopic?.title}
+            resumeModuleTitle={resumeModule?.title}
+            hasHistory={Boolean(lastLesson && resumeTopic?.id === lastLesson)}
+            onContinue={() => { if (resumeModule && resumeTopic) openLesson(resumeModule.id, resumeTopic.id); }}
+            onOpenQuestions={() => { setPracticeMode(true); window.scrollTo(0, 0); }}
+            onSelectModule={id => { setSelectedTopic(null); setSelectedModule(id); window.scrollTo(0, 0); }} />
+    </>;
 }
