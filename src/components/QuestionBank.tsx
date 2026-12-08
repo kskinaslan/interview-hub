@@ -13,13 +13,15 @@ interface QuestionFilters {
     category: string;
     difficulty: string;
     practiceStatus: string;
+    favoritesOnly: boolean;
 }
 
 const defaultFilters: QuestionFilters = {
     search: "",
     category: "All",
     difficulty: "All",
-    practiceStatus: "All"
+    practiceStatus: "All",
+    favoritesOnly: false
 };
 
 export default function QuestionBank({
@@ -27,6 +29,18 @@ export default function QuestionBank({
 }: QuestionBankProps) {
 
     // States
+
+    const [bookmarks, setBookmarks] = useState<string[]>(() => {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("questionBookmarks") || "[]"
+        );
+
+        return Array.isArray(saved) ? saved : [];
+    } catch {
+        return [];
+    }
+});
 
     const [filters, setFilters] =
         useState<QuestionFilters>(defaultFilters);
@@ -57,6 +71,13 @@ export default function QuestionBank({
         );
     }, [ratings]);
 
+    useEffect(() => {
+    localStorage.setItem(
+        "questionBookmarks",
+        JSON.stringify(bookmarks)
+    );
+}, [bookmarks]);
+
     // Search and filter logic
 
     const keyword = filters.search.trim().toLowerCase();
@@ -82,12 +103,17 @@ export default function QuestionBank({
             filters.practiceStatus === "All" ||
             currentStatus === filters.practiceStatus;
 
-        return (
-            matchesSearch &&
-            matchesCategory &&
-            matchesDifficulty &&
-            matchesStatus
-        );
+     const matchesFavorites =
+    !filters.favoritesOnly ||
+    bookmarks.includes(question.id);
+
+return (
+    matchesSearch &&
+    matchesCategory &&
+    matchesDifficulty &&
+    matchesStatus &&
+    matchesFavorites
+);
     });
 
     // Active question
@@ -111,24 +137,37 @@ export default function QuestionBank({
 
     // Filter handlers
 
-    function updateFilter(
-        name: keyof QuestionFilters,
-        value: string
-    ) {
-        setFilters(previous => ({
-            ...previous,
-            [name]: value
-        }));
+ function updateFilter<K extends keyof QuestionFilters>(
+    name: K,
+    value: QuestionFilters[K]
+) {
+    setFilters(previous => ({
+        ...previous,
+        [name]: value
+    }));
 
-        setSelectedQuestionId(null);
-        setVisibleAnswerId(null);
-    }
+    setSelectedQuestionId(null);
+    setVisibleAnswerId(null);
+}
 
     function resetFilters() {
         setFilters(defaultFilters);
         setSelectedQuestionId(null);
         setVisibleAnswerId(null);
     }
+
+    function toggleBookmark(questionId: string) {
+    setBookmarks(previous =>
+        previous.includes(questionId)
+            ? previous.filter(id => id !== questionId)
+            : [...previous, questionId]
+    );
+
+    if (filters.favoritesOnly) {
+        setSelectedQuestionId(null);
+        setVisibleAnswerId(null);
+    }
+}
 
     // Question navigation
 
@@ -306,6 +345,27 @@ export default function QuestionBank({
 
                 </div>
 
+                <div className="favorites-toggle">
+    <button
+        aria-pressed={filters.favoritesOnly}
+        className={
+            filters.favoritesOnly
+                ? "favorite-active"
+                : ""
+        }
+        onClick={() =>
+            updateFilter(
+                "favoritesOnly",
+                !filters.favoritesOnly
+            )
+        }
+    >
+        {filters.favoritesOnly
+            ? "★ Showing Favorites"
+            : `☆ Favorites (${bookmarks.length})`}
+    </button>
+</div>
+
                 <div className="filter-summary">
 
                     <p aria-live="polite">
@@ -405,7 +465,30 @@ export default function QuestionBank({
 
                         </div>
 
-                        <h2>{currentQuestion.question}</h2>
+                     <div className="question-title">
+
+    <h2>{currentQuestion.question}</h2>
+
+    <button
+        className={
+            bookmarks.includes(currentQuestion.id)
+                ? "bookmark-button bookmarked"
+                : "bookmark-button"
+        }
+        aria-label="Bookmark question"
+        aria-pressed={
+            bookmarks.includes(currentQuestion.id)
+        }
+        onClick={() =>
+            toggleBookmark(currentQuestion.id)
+        }
+    >
+        {bookmarks.includes(currentQuestion.id)
+            ? "★"
+            : "☆"}
+    </button>
+
+</div>
 
                         <p>
                             Try answering before revealing the answer.

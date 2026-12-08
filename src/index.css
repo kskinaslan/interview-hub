@@ -385,3 +385,33 @@ button:disabled {
         flex-wrap: wrap;
     }
 }
+.question-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.bookmark-button {
+    font-size: 28px;
+    color: #94a3b8;
+    background: transparent;
+    border: none;
+    flex-shrink: 0;
+}
+
+.bookmark-button:hover,
+.bookmark-button.bookmarked {
+    color: #fbbf24;
+}
+
+.favorites-toggle {
+    display: flex;
+    gap: 10px;
+}
+
+.favorite-active {
+    background: #713f12;
+    color: #fde68a;
+    border-color: #fbbf24;
+}
