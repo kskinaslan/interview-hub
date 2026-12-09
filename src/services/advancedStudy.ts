@@ -1,4 +1,4 @@
-import { careerKey, validCareer } from "./career";
+﻿import { careerKey, validCareer } from "./career";
 import { professionalKey, validProfessional } from "./professionalStudy";
 import type { InterviewQuestion, PracticeStatus } from "../types";
 
@@ -101,7 +101,7 @@ export function parseBackup(text: string): Backup {
         if ((key === professionalKey || key === careerKey) && !(key in data)) continue; // Legacy v1.3 backup: preserve new studio data.
         const raw = data[key];
         if (raw !== null && typeof raw !== "string") throw new Error(`Missing or invalid ${key}.`);
-        if (!validateStored(key, raw)) throw new Error(`Invalid data for ${key}.`);
+        if (typeof raw === "string" && !validateStored(key, raw)) throw new Error(`Invalid data for ${key}.`);
     }
     return value as unknown as Backup;
 }
@@ -120,3 +120,4 @@ export function restoreBackup(backup: Backup, storage: Storage = localStorage) {
         throw new Error("Restore failed. Previous data was restored.");
     }
 }
+
