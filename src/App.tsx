@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import ProfessionalHub from "./components/ProfessionalHub";
+import { readProfessional, professionalKey } from "./services/professionalStudy";
+import type { ProfessionalData } from "./services/professionalStudy";
 import Dashboard from "./components/Dashboard";
 import Lesson from "./components/Lesson";
 import QuestionBank from "./components/QuestionBank";
@@ -15,6 +18,13 @@ export default function App() {
     const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
     const [practiceMode, setPracticeMode] = useState(false);
     const [codingMode, setCodingMode] = useState(false);
+    const [professionalMode, setProfessionalMode] = useState(false);
+    const [professional, setProfessional] = useState(readProfessional);
+    useEffect(() => { document.documentElement.dataset.theme = professional.theme; }, [professional.theme]);
+    function updateProfessional(data: ProfessionalData) {
+        if (!saveValue(professionalKey, JSON.stringify(data))) return false;
+        setProfessional(data); return true;
+    }
     const [advancedMode, setAdvancedMode] = useState(false);
     const [storageError, setStorageError] = useState("");
 
@@ -30,6 +40,7 @@ export default function App() {
         setPracticeMode(false);
         setCodingMode(false);
         setAdvancedMode(false);
+        setProfessionalMode(false);
         setSelectedTopic(null);
         setSelectedModule(null);
         window.scrollTo(0, 0);
@@ -68,6 +79,7 @@ export default function App() {
 
     const error = storageError ? <p className="storage-warning" role="alert">{storageError}</p> : null;
 
+    if (professionalMode) return <ProfessionalHub data={professional} onSave={updateProfessional} learningModules={learningModules} onBack={home} />;
     if (advancedMode) return <AdvancedHub learningModules={learningModules} onBack={home} />;
     if (codingMode) return <CodingPractice onBack={home} />;
     if (practiceMode) return <QuestionBank onBack={home} />;
@@ -99,6 +111,7 @@ export default function App() {
             resumeModuleTitle={resumeModule?.title}
             hasHistory={Boolean(lastLesson && resumeTopic?.id === lastLesson)}
             onContinue={() => { if (resumeModule && resumeTopic) openLesson(resumeModule.id, resumeTopic.id); }}
+            onOpenProfessional={() => { setProfessionalMode(true); window.scrollTo(0,0); }}
             onOpenAdvanced={() => { setAdvancedMode(true); window.scrollTo(0, 0); }}
             onOpenCoding={() => { setCodingMode(true); window.scrollTo(0, 0); }}
             onOpenQuestions={() => { setPracticeMode(true); window.scrollTo(0, 0); }}

@@ -6,13 +6,14 @@ interface DashboardProps {
     onOpenQuestions: () => void;
     onOpenCoding: () => void;
     onOpenAdvanced: () => void;
+    onOpenProfessional: () => void;
     resumeTitle?: string;
     resumeModuleTitle?: string;
     hasHistory: boolean;
     onContinue: () => void;
 }
 
-export default function Dashboard({ modules, onSelectModule, onOpenQuestions, onOpenCoding, onOpenAdvanced,
+export default function Dashboard({ modules, onSelectModule, onOpenQuestions, onOpenCoding, onOpenAdvanced, onOpenProfessional,
     resumeTitle, resumeModuleTitle, hasHistory, onContinue }: DashboardProps) {
     const allTopics = modules.flatMap(module => module.topics);
     const masteredTopics = allTopics.filter(topic => topic.status === "Mastered").length;
@@ -45,6 +46,10 @@ export default function Dashboard({ modules, onSelectModule, onOpenQuestions, on
         <div className="card practice-banner advanced-banner">
             <div><h2>Advanced Preparation</h2><p>Mock interviews · due reviews · daily plans · analytics · backup</p></div>
             <button className="primary-button" onClick={onOpenAdvanced}>Open Advanced Hub →</button>
+        </div>
+        <div className="card practice-banner professional-banner">
+            <div><p className="eyebrow">NEW · V2.0</p><h2>Professional Interview Studio</h2><p>Flashcards · ISTQB exams · STAR stories · project portfolio · readiness · search · themes</p></div>
+            <button className="primary-button" onClick={onOpenProfessional}>Open Studio →</button>
         </div>
         <h2>Learning Roadmap</h2>
         <div className="modules">
