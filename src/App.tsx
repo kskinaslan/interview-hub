@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import FullStackHub from "./components/FullStackHub";
+import type { CloudSession } from "./services/cloud";
 import ProfessionalHub from "./components/ProfessionalHub";
 import { readProfessional, professionalKey } from "./services/professionalStudy";
 import type { ProfessionalData } from "./services/professionalStudy";
@@ -18,6 +20,8 @@ export default function App() {
     const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
     const [practiceMode, setPracticeMode] = useState(false);
     const [codingMode, setCodingMode] = useState(false);
+    const [fullStackMode, setFullStackMode] = useState(false);
+    const [cloudSession, setCloudSession] = useState<CloudSession | null>(null);
     const [professionalMode, setProfessionalMode] = useState(false);
     const [professional, setProfessional] = useState(readProfessional);
     useEffect(() => { document.documentElement.dataset.theme = professional.theme; }, [professional.theme]);
@@ -37,6 +41,7 @@ export default function App() {
     const resumeTopic = resumeModule?.topics.find(topic => topic.id === lastLesson) ?? resumeModule?.topics[0];
 
     function home() {
+        setFullStackMode(false);
         setPracticeMode(false);
         setCodingMode(false);
         setAdvancedMode(false);
@@ -79,6 +84,7 @@ export default function App() {
 
     const error = storageError ? <p className="storage-warning" role="alert">{storageError}</p> : null;
 
+    if (fullStackMode) return <FullStackHub onBack={home} session={cloudSession} onSession={setCloudSession} />;
     if (professionalMode) return <ProfessionalHub data={professional} onSave={updateProfessional} learningModules={learningModules} onBack={home} />;
     if (advancedMode) return <AdvancedHub learningModules={learningModules} onBack={home} />;
     if (codingMode) return <CodingPractice onBack={home} />;
@@ -111,6 +117,7 @@ export default function App() {
             resumeModuleTitle={resumeModule?.title}
             hasHistory={Boolean(lastLesson && resumeTopic?.id === lastLesson)}
             onContinue={() => { if (resumeModule && resumeTopic) openLesson(resumeModule.id, resumeTopic.id); }}
+            onOpenFullStack={() => { setFullStackMode(true); window.scrollTo(0,0); }}
             onOpenProfessional={() => { setProfessionalMode(true); window.scrollTo(0,0); }}
             onOpenAdvanced={() => { setAdvancedMode(true); window.scrollTo(0, 0); }}
             onOpenCoding={() => { setCodingMode(true); window.scrollTo(0, 0); }}

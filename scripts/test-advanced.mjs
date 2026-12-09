@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 const temp = await mkdtemp(join(tmpdir(), 'interview-hub-test-'));
-for (const file of ['data/examBank','services/professionalStudy','services/advancedStudy']) {
+for (const file of ['data/examBank','services/professionalStudy','services/career','services/advancedStudy']) {
   const source = await readFile(new URL(`../src/${file}.ts`, import.meta.url), 'utf8');
   const js = ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
   await mkdir(join(temp,file.split('/')[0]),{recursive:true});
@@ -16,6 +16,7 @@ for (const file of ['data/examBank','services/professionalStudy','services/advan
 const require = createRequire(join(temp,'test.cjs'));
 const a = require('./services/advancedStudy.js');
 const p = require('./services/professionalStudy.js');
+const career = require('./services/career.js');
 const {examBank} = require('./data/examBank.js');
 await rm(temp,{recursive:true,force:true});
 const now = Date.now();
@@ -38,4 +39,6 @@ test('Readiness weights sum to 100 and empty progress is zero',()=>{const base={
 test('Studio validation rejects invalid theme, rating and project',()=>{const v=p.emptyProfessional();assert.ok(p.validProfessional(v));assert.ok(!p.validProfessional({...v,theme:'invalid'}));assert.ok(!p.validProfessional({...v,cards:{Q001:'Invalid'}}));assert.ok(!p.validProfessional({...v,projects:[{}]}));});
 test('New backup includes Studio and legacy backups preserve Studio data',()=>{const s=storage();const v={...p.emptyProfessional(),theme:'light',cards:{Q001:'Known'}};s.setItem(p.professionalKey,JSON.stringify(v));const b=a.createBackup(s);assert.equal(b.data[p.professionalKey],JSON.stringify(v));const old=structuredClone(b);delete old.data[p.professionalKey];a.restoreBackup(a.parseBackup(JSON.stringify(old)),s);assert.equal(s.getItem(p.professionalKey),JSON.stringify(v));s.removeItem(p.professionalKey);a.restoreBackup(b,s);assert.equal(s.getItem(p.professionalKey),JSON.stringify(v));});
 test('Invalid Studio backup is rejected before restore',()=>{const b=a.createBackup(storage());b.data[p.professionalKey]='{"theme":"invalid"}';assert.throws(()=>a.parseBackup(JSON.stringify(b)));});
+test('CV overlap does not mistake JavaScript for Java',()=>{assert.deepEqual(career.matchSkills('JavaScript and Playwright','Java and Playwright'),{matched:['Playwright'],missing:['Java'],total:2,percent:50});assert.equal(career.matchSkills('','unrecognized skill').percent,null);});
+test('Career data survives backup and legacy restore preserves career data',()=>{const s=storage();const v={...career.emptyCareer(),target:'SDET',jobs:[{id:'job-1',company:'Example',role:'QA',stage:'Applied',date:'2026-12-08',next:'',notes:''}]};assert.ok(career.validCareer(v));assert.ok(!career.validCareer({...v,jobs:[{...v.jobs[0],stage:'Invalid'}]}));s.setItem(career.careerKey,JSON.stringify(v));const b=a.createBackup(s);assert.equal(b.data[career.careerKey],JSON.stringify(v));const legacy=structuredClone(b);delete legacy.data[career.careerKey];a.restoreBackup(a.parseBackup(JSON.stringify(legacy)),s);assert.equal(s.getItem(career.careerKey),JSON.stringify(v));s.removeItem(career.careerKey);a.restoreBackup(b,s);assert.equal(s.getItem(career.careerKey),JSON.stringify(v));});
 console.log(`${passed} tests passed`);

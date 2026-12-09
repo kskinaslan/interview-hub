@@ -1,3 +1,4 @@
+import { careerKey, validCareer } from "./career";
 import { professionalKey, validProfessional } from "./professionalStudy";
 import type { InterviewQuestion, PracticeStatus } from "../types";
 
@@ -10,7 +11,7 @@ export const advancedKey = "interviewHub.advanced.v1";
 export const ratingOptions: Rating[] = ["Need Practice", "Learning", "Confident"];
 export const defaultSettings: Settings = { questionCount: 5, minutes: 10, lessons: 2, questions: 10, coding: 1 };
 export const planIds = ["lessons", "questions", "coding", "review", "mock"];
-export const backupKeys = ["learningModules", "lessonNotes", "lastVisitedLesson", "questionRatings", "questionBookmarks", "codingPractice.v1", advancedKey, professionalKey] as const;
+export const backupKeys = ["learningModules", "lessonNotes", "lastVisitedLesson", "questionRatings", "questionBookmarks", "codingPractice.v1", advancedKey, professionalKey, careerKey] as const;
 type BackupKey = typeof backupKeys[number];
 export type Backup = { app: "Interview Hub"; version: 1; exportedAt: string; data: Record<BackupKey, string | null> };
 
@@ -82,6 +83,7 @@ function validateStored(key: BackupKey, raw: string | null): boolean {
         case "codingPractice.v1": return validMap(value, item => isRecord(item) && typeof item.draft === "string" && typeof item.status === "string" && ["Not Started", "In Progress", "Solved", "Need Review"].includes(item.status));
         case advancedKey: return validAdvanced(value);
         case professionalKey: return validProfessional(value);
+        case careerKey: return validCareer(value);
         default: return false;
     }
 }
@@ -96,7 +98,7 @@ export function parseBackup(text: string): Backup {
     const data = value.data;
     if (Object.keys(data).some(key => !backupKeys.includes(key as BackupKey))) throw new Error("Unexpected storage key.");
     for (const key of backupKeys) {
-        if (key === professionalKey && !(key in data)) continue; // Legacy v1.3 backup: preserve new studio data.
+        if ((key === professionalKey || key === careerKey) && !(key in data)) continue; // Legacy v1.3 backup: preserve new studio data.
         const raw = data[key];
         if (raw !== null && typeof raw !== "string") throw new Error(`Missing or invalid ${key}.`);
         if (!validateStored(key, raw)) throw new Error(`Invalid data for ${key}.`);
@@ -108,7 +110,7 @@ export function restoreBackup(backup: Backup, storage: Storage = localStorage) {
     const previous = createBackup(storage).data;
     try {
         for (const key of backupKeys) {
-            if (key === professionalKey && !(key in checked.data)) continue;
+            if ((key === professionalKey || key === careerKey) && !(key in checked.data)) continue;
             const value = checked.data[key];
             if (value === null) storage.removeItem(key); else storage.setItem(key, value);
         }

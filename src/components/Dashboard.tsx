@@ -6,6 +6,7 @@ interface DashboardProps {
     onOpenQuestions: () => void;
     onOpenCoding: () => void;
     onOpenAdvanced: () => void;
+    onOpenFullStack: () => void;
     onOpenProfessional: () => void;
     resumeTitle?: string;
     resumeModuleTitle?: string;
@@ -13,7 +14,7 @@ interface DashboardProps {
     onContinue: () => void;
 }
 
-export default function Dashboard({ modules, onSelectModule, onOpenQuestions, onOpenCoding, onOpenAdvanced, onOpenProfessional,
+export default function Dashboard({ modules, onSelectModule, onOpenQuestions, onOpenCoding, onOpenAdvanced, onOpenProfessional, onOpenFullStack,
     resumeTitle, resumeModuleTitle, hasHistory, onContinue }: DashboardProps) {
     const allTopics = modules.flatMap(module => module.topics);
     const masteredTopics = allTopics.filter(topic => topic.status === "Mastered").length;
@@ -51,6 +52,7 @@ export default function Dashboard({ modules, onSelectModule, onOpenQuestions, on
             <div><p className="eyebrow">NEW · V2.0</p><h2>Professional Interview Studio</h2><p>Flashcards · ISTQB exams · STAR stories · project portfolio · readiness · search · themes</p></div>
             <button className="primary-button" onClick={onOpenProfessional}>Open Studio →</button>
         </div>
+        <div className="card practice-banner v3-banner"><div><p className="eyebrow">NEW · V3.0</p><h2>Career & Full-stack Lab</h2><p>Job tracker · CV match · AI coach · voice rehearsal · live coding · cloud account</p></div><button className="primary-button" onClick={onOpenFullStack}>Open Career & Full-stack Lab →</button></div>
         <h2>Learning Roadmap</h2>
         <div className="modules">
             {modules.map(module => {
@@ -66,7 +68,7 @@ export default function Dashboard({ modules, onSelectModule, onOpenQuestions, on
         <details className="card install-help">
             <summary>Install Interview Hub on your phone</summary>
             <p>On iPhone, open the published HTTPS website in Safari, select Share, then Add to Home Screen. On Android or desktop, use the browser's install option when available.</p>
-            <p>Open the installed app online once and allow the offline cache to finish. Progress and notes stay in this browser or app; they do not sync across devices.</p>
+            <p>Open the installed app online once and allow the offline cache to finish. Progress and notes stay in this browser or app; optional manual cloud sync is available in Career & Full-stack Lab.</p>
         </details>
     </main>;
 }

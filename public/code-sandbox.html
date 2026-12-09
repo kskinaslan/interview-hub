@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'; img-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'"><title>Code sandbox</title></head><body><script>
+'use strict';
+let active=null;
+addEventListener('message',event=>{
+ if(event.source!==parent||active||event.data?.type!=='hub-run')return;
+ const {code,tests,token}=event.data;if(typeof code!=='string'||code.length>20000||!Array.isArray(tests)||tests.length>20||typeof token!=='string')return;
+ let worker,url,timer;const finish=(result)=>{clearTimeout(timer);worker?.terminate();if(url)URL.revokeObjectURL(url);active=null;parent.postMessage({type:'hub-result',token,...result},'*');};
+ try{
+ const source=`self.onmessage=async(e)=>{const {code,tests}=e.data;const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);const send=self.postMessage.bind(self);try{const fn=new Function('"use strict";\\n'+code+'\\nreturn typeof solve === "function" ? solve : null;')();if(!fn)throw Error('Define function solve.');const results=[];for(const t of tests){try{const actual=await fn(...structuredClone(t.args));results.push({pass:equal(actual,t.expected),actual:JSON.stringify(actual)?.slice(0,500)??'undefined'});}catch(err){results.push({pass:false,actual:String(err).slice(0,500)});}}send({results});}catch(err){send({error:String(err).slice(0,500)});}};`;
+ url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));worker=new Worker(url);active=worker;worker.onmessage=e=>finish(e.data);worker.onerror=()=>finish({error:'Code execution failed or this browser blocked the sandbox.'});timer=setTimeout(()=>finish({error:'Execution timed out (2 seconds).'}),2000);worker.postMessage({code,tests});
+ }catch(e){finish({error:'This browser could not start the isolated worker.'});}
+});
+</script></body></html>

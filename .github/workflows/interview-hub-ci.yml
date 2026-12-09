@@ -1,0 +1,23 @@
+name: Interview Hub CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/test-advanced.mjs
+      - run: node --test server/api.test.mjs
+      - run: npm run build
+      - run: node scripts/prepare-pwa.mjs
+      - run: npm install --no-save --package-lock=false @playwright/test
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test --config=playwright.v3.config.ts

@@ -1,0 +1,1 @@
+{"name":"interview-hub-api","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"start":"node --env-file-if-exists=.env index.mjs","test":"node --test api.test.mjs"},"dependencies":{"pg":"^8.13.0"}}
