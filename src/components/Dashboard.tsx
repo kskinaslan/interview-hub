@@ -4,13 +4,15 @@ interface DashboardProps {
     modules: LearningModule[];
     onSelectModule: (id: string) => void;
     onOpenQuestions: () => void;
+    onOpenCoding: () => void;
+    onOpenAdvanced: () => void;
     resumeTitle?: string;
     resumeModuleTitle?: string;
     hasHistory: boolean;
     onContinue: () => void;
 }
 
-export default function Dashboard({ modules, onSelectModule, onOpenQuestions,
+export default function Dashboard({ modules, onSelectModule, onOpenQuestions, onOpenCoding, onOpenAdvanced,
     resumeTitle, resumeModuleTitle, hasHistory, onContinue }: DashboardProps) {
     const allTopics = modules.flatMap(module => module.topics);
     const masteredTopics = allTopics.filter(topic => topic.status === "Mastered").length;
@@ -35,6 +37,14 @@ export default function Dashboard({ modules, onSelectModule, onOpenQuestions,
         <div className="card practice-banner">
             <div><h2>Interview Practice</h2><p>Test your knowledge with interview questions.</p></div>
             <button className="primary-button" onClick={onOpenQuestions}>Start Practice →</button>
+        </div>
+        <div className="card practice-banner coding-banner">
+            <div><h2>Coding Practice</h2><p>100 challenges · TypeScript, Java, SQL, Playwright and API Testing</p></div>
+            <button className="primary-button" onClick={onOpenCoding}>Start Coding →</button>
+        </div>
+        <div className="card practice-banner advanced-banner">
+            <div><h2>Advanced Preparation</h2><p>Mock interviews · due reviews · daily plans · analytics · backup</p></div>
+            <button className="primary-button" onClick={onOpenAdvanced}>Open Advanced Hub →</button>
         </div>
         <h2>Learning Roadmap</h2>
         <div className="modules">

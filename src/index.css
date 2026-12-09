@@ -108,3 +108,48 @@ textarea:focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; }
     .note-actions button { flex: 1 1 130px; }
     .question-title { gap: 8px; }
 }
+/* v1.2 Coding Practice */
+.coding-page { max-width: 1000px; }
+.coding-banner { border-color: #818cf8; }
+.coding-language-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 20px 0; }
+.coding-language { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
+.coding-language span { color: #cbd5e1; font-size: 13px; }
+.coding-editor-card { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.coding-editor-card h2 { font-size: 25px; color: #f8fafc; margin: 8px 0 0; }
+.coding-prompt { color: #e2e8f0; line-height: 1.6; margin: 0; }
+.coding-context { border: 1px solid #475569; padding: 12px; border-radius: 8px; }
+.coding-context summary { cursor: pointer; }
+.coding-editor { width: 100%; min-height: 260px; resize: vertical; padding: 16px; background: #080f20; color: #dbeafe; border: 1px solid #475569; border-radius: 10px; font-family: Consolas, Menlo, monospace; font-size: 15px; line-height: 1.6; tab-size: 4; overflow: auto; }
+.coding-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.coding-muted { font-size: 13px; line-height: 1.5; margin: 0; }
+.coding-solution { font-family: Consolas, Menlo, monospace; color: #bfdbfe; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 14px; }
+@media (max-width: 600px) { .coding-language-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .coding-editor-card { padding: 14px; } .coding-actions button { flex: 1 1 130px; } }
+/* v1.3 Advanced Preparation */
+.advanced-banner { border-color: #2dd4bf; }
+.advanced-page { max-width: 1000px; }
+.advanced-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0; }
+.advanced-tabs button { flex: 1 1 140px; }
+.advanced-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.advanced-stack h2, .advanced-stack h3, .advanced-stack p { margin: 0; }
+.advanced-stack h2 { font-size: 24px; color: #f8fafc; }
+.advanced-stack p, .advanced-stack small { line-height: 1.65; color: #cbd5e1; }
+.advanced-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.advanced-stack label:not(.advanced-check) { display: flex; flex-direction: column; gap: 8px; min-width: 0; color: #cbd5e1; font-size: 14px; }
+.advanced-stack input:not([type=checkbox]), .advanced-stack textarea { color: #f8fafc; background: #0f172a; border: 1px solid #475569; border-radius: 8px; padding: 12px; width: 100%; font: inherit; }
+.advanced-stack select { width: 100%; min-width: 0; }
+.advanced-stack textarea { resize: vertical; line-height: 1.6; }
+.advanced-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.advanced-stats { margin: 0; }
+.advanced-stats h2 { color: #60a5fa; }
+.interview-timer { font-size: 24px; font-variant-numeric: tabular-nums; color: #93c5fd; }
+.timer-urgent { color: #fca5a5; }
+.advanced-check { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #334155; border-radius: 8px; cursor: pointer; }
+.advanced-check input { width: 22px; height: 22px; accent-color: #60a5fa; flex-shrink: 0; }
+.advanced-check input:checked + span { text-decoration: line-through; color: #94a3b8; }
+.advanced-module, .advanced-upcoming > div { padding: 12px 0; border-bottom: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; }
+.advanced-module span { color: #94a3b8; font-size: 14px; }
+.advanced-table-wrap { overflow-x: auto; }
+.advanced-table-wrap table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.advanced-table-wrap th, .advanced-table-wrap td { text-align: left; border-bottom: 1px solid #334155; padding: 12px 8px; }
+.advanced-table-wrap th { color: #93c5fd; }
+@media (max-width: 600px) { .advanced-grid { grid-template-columns: 1fr; } .advanced-tabs button { flex-basis: 130px; } .advanced-stack { gap: 12px; } .advanced-stack h2 { font-size: 21px; } }

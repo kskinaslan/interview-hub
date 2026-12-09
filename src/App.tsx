@@ -2,6 +2,8 @@ import { useState } from "react";
 import Dashboard from "./components/Dashboard";
 import Lesson from "./components/Lesson";
 import QuestionBank from "./components/QuestionBank";
+import CodingPractice from "./components/CodingPractice";
+import AdvancedHub from "./components/AdvancedHub";
 import { readModules, readNotes, readLastLesson, saveValue } from "./services/studyStorage";
 import type { StudyStatus } from "./types";
 
@@ -12,6 +14,8 @@ export default function App() {
     const [selectedModule, setSelectedModule] = useState<string | null>(null);
     const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
     const [practiceMode, setPracticeMode] = useState(false);
+    const [codingMode, setCodingMode] = useState(false);
+    const [advancedMode, setAdvancedMode] = useState(false);
     const [storageError, setStorageError] = useState("");
 
     const activeModule = learningModules.find(module => module.id === selectedModule);
@@ -24,6 +28,8 @@ export default function App() {
 
     function home() {
         setPracticeMode(false);
+        setCodingMode(false);
+        setAdvancedMode(false);
         setSelectedTopic(null);
         setSelectedModule(null);
         window.scrollTo(0, 0);
@@ -62,6 +68,8 @@ export default function App() {
 
     const error = storageError ? <p className="storage-warning" role="alert">{storageError}</p> : null;
 
+    if (advancedMode) return <AdvancedHub learningModules={learningModules} onBack={home} />;
+    if (codingMode) return <CodingPractice onBack={home} />;
     if (practiceMode) return <QuestionBank onBack={home} />;
 
     if (activeTopic && activeModule) return <>
@@ -91,6 +99,8 @@ export default function App() {
             resumeModuleTitle={resumeModule?.title}
             hasHistory={Boolean(lastLesson && resumeTopic?.id === lastLesson)}
             onContinue={() => { if (resumeModule && resumeTopic) openLesson(resumeModule.id, resumeTopic.id); }}
+            onOpenAdvanced={() => { setAdvancedMode(true); window.scrollTo(0, 0); }}
+            onOpenCoding={() => { setCodingMode(true); window.scrollTo(0, 0); }}
             onOpenQuestions={() => { setPracticeMode(true); window.scrollTo(0, 0); }}
             onSelectModule={id => { setSelectedTopic(null); setSelectedModule(id); window.scrollTo(0, 0); }} />
     </>;
